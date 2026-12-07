@@ -6,6 +6,13 @@ public enum TrayIconStyle
     BatteryBar
 }
 
+public enum AppTheme
+{
+    System,
+    Dark,
+    Light
+}
+
 public class DevicePreference
 {
     public string? CustomName { get; set; }
@@ -19,6 +26,7 @@ public class AppSettings
     public bool NotificationsEnabled { get; set; } = true;
     public int LowBatteryThreshold { get; set; } = 20;
     public TrayIconStyle TrayIconStyle { get; set; } = TrayIconStyle.Numeric;
+    public AppTheme Theme { get; set; } = AppTheme.System;
     public bool ShowDisconnectedDevices { get; set; } = true;
     public bool StartWithWindows { get; set; } = false;
     public int RefreshIntervalSeconds { get; set; } = 60;

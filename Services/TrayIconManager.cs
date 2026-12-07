@@ -87,6 +87,16 @@ public class TrayIconManager : IDisposable
         _mainIcon.ShowBalloonTip(5000, title, body, ToolTipIcon.Warning);
     }
 
+    public void ShowTestNotification(int threshold)
+    {
+        if (_disposed) return;
+
+        _mainIcon.Visible = true;
+        var title = "AccessoriesStat — Test Notification";
+        var body = $"Low-battery alerts are active (threshold: {threshold}%).";
+        _mainIcon.ShowBalloonTip(5000, title, body, ToolTipIcon.Warning);
+    }
+
     private NotifyIcon CreateNotifyIcon(string initialText)
     {
         var menu = new ContextMenuStrip();

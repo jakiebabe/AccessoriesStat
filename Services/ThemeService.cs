@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using AccessoriesStat.Models;
 using Microsoft.Win32;
 using Color = System.Windows.Media.Color;
 
@@ -18,19 +19,39 @@ public class ThemeService : IDisposable
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
+    private readonly SettingsService _settingsService;
+
     public bool IsDarkMode { get; private set; }
 
     public event EventHandler? ThemeChanged;
 
-    public ThemeService()
+    public ThemeService(SettingsService settingsService)
     {
-        IsDarkMode = DetectWindowsDarkMode();
+        _settingsService = settingsService;
+        IsDarkMode = ResolveIsDarkMode();
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+    }
+
+    private bool ResolveIsDarkMode() => _settingsService.Settings.Theme switch
+    {
+        AppTheme.Dark => true,
+        AppTheme.Light => false,
+        _ => DetectWindowsDarkMode()
+    };
+
+    public void RefreshTheme()
+    {
+        var isDark = ResolveIsDarkMode();
+        if (isDark == IsDarkMode) return;
+
+        IsDarkMode = isDark;
+        ApplyAppResources();
+        ThemeChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
     {
-        if (e.Category == UserPreferenceCategory.General)
+        if (e.Category == UserPreferenceCategory.General && _settingsService.Settings.Theme == AppTheme.System)
         {
             var isDark = DetectWindowsDarkMode();
             if (isDark != IsDarkMode)

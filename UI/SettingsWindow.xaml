@@ -27,7 +27,14 @@
             <!-- Notifications -->
             <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushColor}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
                 <StackPanel>
-                    <CheckBox x:Name="NotificationsCheck" Content="Low-battery Windows notifications" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryText}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox x:Name="NotificationsCheck" Content="Low-battery Windows notifications" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="Test" Click="TestNotification_Click" Padding="10,4" FontSize="12" Style="{StaticResource SubtleButton}" ToolTip="Send a test Windows notification" />
+                    </Grid>
                     <Grid Margin="0,12,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -47,10 +54,23 @@
                     <CheckBox x:Name="ShowDisconnectedCheck" Content="Show disconnected paired devices in flyout" Foreground="{DynamicResource PrimaryText}" Margin="0,0,0,8" />
                     <CheckBox x:Name="StartWithWindowsCheck" Content="Start automatically with Windows" Foreground="{DynamicResource PrimaryText}" Margin="0,0,0,12" />
 
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="160" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="App theme" FontSize="12.5" Foreground="{DynamicResource SecondaryText}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="ThemeCombo" Grid.Column="1" FontSize="12.5" Padding="8,5">
+                            <ComboBoxItem Content="System (Windows)" Tag="System" />
+                            <ComboBoxItem Content="Dark" Tag="Dark" />
+                            <ComboBoxItem Content="Light" Tag="Light" />
+                        </ComboBox>
+                    </Grid>
+
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="160" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Background refresh interval" FontSize="12.5" Foreground="{DynamicResource SecondaryText}" VerticalAlignment="Center" />
                         <ComboBox x:Name="RefreshIntervalCombo" Grid.Column="1" FontSize="12.5" Padding="8,5">

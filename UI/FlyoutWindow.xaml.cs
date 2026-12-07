@@ -79,7 +79,7 @@ public partial class FlyoutWindow : Window
         var totalShown = connected.Count + (showDisconnected ? disconnected.Count : 0);
         EmptyState.Visibility = totalShown == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-        LastUpdatedText.Text = $"Updated {DateTime.Now:HH:mm:ss}";
+        LastUpdatedText.Text = $"Updated {DateTime.Now:h:mm:ss tt}";
         UpdateDisconnectedToggleVisual();
     }
 

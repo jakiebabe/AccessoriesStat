@@ -28,7 +28,7 @@ public partial class App : System.Windows.Application
         }
 
         _settingsService = new SettingsService();
-        _themeService = new ThemeService();
+        _themeService = new ThemeService(_settingsService);
         _themeService.ApplyAppResources();
 
         _trayIconManager = new TrayIconManager(_settingsService);
@@ -72,13 +72,15 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        _settingsWindow = new SettingsWindow(_settingsService, _themeService);
+        _settingsWindow = new SettingsWindow(_settingsService, _themeService, _trayIconManager);
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
 
         if (_settingsWindow.ShowDialog() == true)
         {
+            _themeService.RefreshTheme();
             _ = _monitorService.RefreshAsync();
             _trayIconManager.UpdateDevices(_monitorService.Devices);
+            _notificationService?.CheckDevices(_monitorService.Devices);
             if (_flyoutWindow.IsVisible)
                 _flyoutWindow.UpdateDevices(_monitorService.Devices);
         }
