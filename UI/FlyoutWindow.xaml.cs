@@ -189,6 +189,23 @@ public partial class FlyoutWindow : Window
         }
     }
 
+    private async void DisconnectDevice_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button btn || btn.Tag is not BluetoothDeviceInfo device)
+            return;
+
+        btn.IsEnabled = false;
+        LastUpdatedText.Text = $"Disconnecting {device.DisplayName}...";
+        try
+        {
+            await _monitorService.DisconnectDeviceAsync(device);
+        }
+        finally
+        {
+            btn.IsEnabled = true;
+        }
+    }
+
     private void OpenBluetoothSettings_Click(object sender, RoutedEventArgs e)
     {
         try

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using AccessoriesStat.Models;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
@@ -237,10 +238,15 @@ public class BluetoothMonitorService : IDisposable
                     : null;
 
                 var category = InferCategory(ep.Name, categories);
+                var btAddress = ep.Properties.TryGetValue(AepDeviceAddressProperty, out var addrObj)
+                    ? ParseBluetoothAddress(addrObj as string)
+                    : 0UL;
 
                 if (merged.TryGetValue(stableId, out var existing))
                 {
                     existing.IsConnected = existing.IsConnected || isConnected;
+                    if (existing.BluetoothAddress == 0 && btAddress != 0)
+                        existing.BluetoothAddress = btAddress;
                     if (!existing.BatteryLevel.HasValue && battery.HasValue)
                         existing.BatteryLevel = battery;
                     if (protocolLabel == "BLE")
@@ -258,6 +264,7 @@ public class BluetoothMonitorService : IDisposable
                     {
                         Id = stableId,
                         RawDeviceId = ep.Id,
+                        BluetoothAddress = btAddress,
                         Name = ep.Name.Trim(),
                         Category = category,
                         BatteryLevel = isConnected ? battery : null,
@@ -347,6 +354,103 @@ public class BluetoothMonitorService : IDisposable
 
         return DeviceCategory.Other;
     }
+
+    private static ulong ParseBluetoothAddress(string? address)
+    {
+        if (string.IsNullOrWhiteSpace(address)) return 0;
+        var hex = address.Replace(":", "").Replace("-", "").Trim();
+        return ulong.TryParse(hex, System.Globalization.NumberStyles.HexNumber, null, out var val) ? val : 0;
+    }
+
+    public async Task<bool> DisconnectDeviceAsync(BluetoothDeviceInfo device)
+    {
+        var addr = device.BluetoothAddress;
+        if (addr == 0) return false;
+
+        var sent = await Task.Run(() => TryDisconnectViaRadio(addr));
+        await Task.Delay(700);
+        await RefreshAsync();
+        return sent;
+    }
+
+    private static bool TryDisconnectViaRadio(ulong bluetoothAddress)
+    {
+        const uint IOCTL_BTH_DISCONNECT_DEVICE = 0x0041000C;
+        var searchParams = new BLUETOOTH_FIND_RADIO_PARAMS
+        {
+            dwSize = (uint)Marshal.SizeOf<BLUETOOTH_FIND_RADIO_PARAMS>()
+        };
+
+        var hFind = BluetoothFindFirstRadio(ref searchParams, out var hRadio);
+        if (hFind == IntPtr.Zero) return false;
+
+        var anySuccess = false;
+        try
+        {
+            do
+            {
+                if (hRadio != IntPtr.Zero)
+                {
+                    try
+                    {
+                        var addr = bluetoothAddress;
+                        if (DeviceIoControl(
+                                hRadio,
+                                IOCTL_BTH_DISCONNECT_DEVICE,
+                                ref addr,
+                                (uint)Marshal.SizeOf<ulong>(),
+                                IntPtr.Zero,
+                                0,
+                                out _,
+                                IntPtr.Zero))
+                        {
+                            anySuccess = true;
+                        }
+                    }
+                    finally
+                    {
+                        CloseHandle(hRadio);
+                    }
+                }
+            }
+            while (BluetoothFindNextRadio(hFind, out hRadio));
+        }
+        finally
+        {
+            BluetoothFindRadioClose(hFind);
+        }
+
+        return anySuccess;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BLUETOOTH_FIND_RADIO_PARAMS
+    {
+        public uint dwSize;
+    }
+
+    [DllImport("bthprops.cpl", SetLastError = true)]
+    private static extern IntPtr BluetoothFindFirstRadio(ref BLUETOOTH_FIND_RADIO_PARAMS pbtfrp, out IntPtr phRadio);
+
+    [DllImport("bthprops.cpl", SetLastError = true)]
+    private static extern bool BluetoothFindNextRadio(IntPtr hFind, out IntPtr phRadio);
+
+    [DllImport("bthprops.cpl", SetLastError = true)]
+    private static extern bool BluetoothFindRadioClose(IntPtr hFind);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool DeviceIoControl(
+        IntPtr hDevice,
+        uint dwIoControlCode,
+        ref ulong lpInBuffer,
+        uint nInBufferSize,
+        IntPtr lpOutBuffer,
+        uint nOutBufferSize,
+        out uint lpBytesReturned,
+        IntPtr lpOverlapped);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CloseHandle(IntPtr hObject);
 
     public void Dispose()
     {

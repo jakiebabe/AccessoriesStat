@@ -31,6 +31,9 @@ public class BluetoothDeviceInfo : INotifyPropertyChanged
     /// <summary>Raw AEP / Bluetooth device ID used for WinRT APIs.</summary>
     public string RawDeviceId { get; set; } = string.Empty;
 
+    /// <summary>6-byte Bluetooth MAC address packed into a 64-bit integer.</summary>
+    public ulong BluetoothAddress { get; set; }
+
     public string Name
     {
         get => _name;

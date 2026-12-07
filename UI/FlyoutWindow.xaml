@@ -16,6 +16,7 @@
         Deactivated="Window_Deactivated"
         KeyDown="Window_KeyDown">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
         <ui:BatteryLevelToBrushConverter x:Key="BatteryBrushConverter" />
         <ui:BoolToPinBrushConverter x:Key="PinBrushConverter" />
         <ui:BatteryToWidthConverter x:Key="BatteryWidthConverter" />
@@ -114,6 +115,12 @@
                         </Button>
                         <Button Click="RenameDevice_Click" Tag="{Binding}" Style="{StaticResource SmallIconButton}" ToolTip="Rename Device" Margin="4,0,0,0">
                             <TextBlock Text="&#xE70F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"
+                                       Foreground="{DynamicResource SecondaryText}" />
+                        </Button>
+                        <Button Click="DisconnectDevice_Click" Tag="{Binding}"
+                                Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisConverter}}"
+                                Style="{StaticResource SmallIconButton}" ToolTip="Disconnect Bluetooth Device" Margin="4,0,0,0">
+                            <TextBlock Text="&#xE8CD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"
                                        Foreground="{DynamicResource SecondaryText}" />
                         </Button>
                     </StackPanel>
