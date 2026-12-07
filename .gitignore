@@ -1,0 +1,12 @@
+# Build outputs
+bin/
+obj/
+publish/
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+*.log

@@ -1,0 +1,39 @@
+<Window x:Class="AccessoriesStat.UI.RenameDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Rename Device"
+        Width="360"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SurfaceBg}"
+        Foreground="{DynamicResource PrimaryText}"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+    <StackPanel Margin="20">
+        <TextBlock Text="Custom Nickname" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryText}" />
+        <TextBlock x:Name="OriginalNameText" FontSize="12" Foreground="{DynamicResource SecondaryText}" Margin="0,4,0,12" />
+
+        <TextBox x:Name="NicknameBox"
+                 FontSize="13.5"
+                 Padding="10,8"
+                 Background="{DynamicResource CardBg}"
+                 Foreground="{DynamicResource PrimaryText}"
+                 CaretBrush="{DynamicResource PrimaryText}"
+                 BorderBrush="{DynamicResource BorderBrushColor}"
+                 BorderThickness="1"
+                 MaxLength="48" />
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Content="Reset" Click="Reset_Click" Padding="12,6" Style="{StaticResource SubtleButton}" />
+            <Button Grid.Column="2" Content="Cancel" IsCancel="True" Padding="14,6" Margin="0,0,8,0" Style="{StaticResource SubtleButton}" />
+            <Button Grid.Column="3" Content="Save" IsDefault="True" Click="Save_Click" Padding="16,6" Style="{StaticResource AccentButton}" />
+        </Grid>
+    </StackPanel>
+</Window>
